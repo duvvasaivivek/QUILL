@@ -193,7 +193,7 @@ def dashboard(request):
     orders = SalesOrder.objects.filter(**period.between("created_at"))
     critical = data.stock_balances(period).filter(is_active=True, closing__lte=F("reorder_point"))
     runs = ProductionRun.objects.filter(status=RunStatus.POSTED, **period.through("posted_at"))
-    runs = runs.exclude(**period.through("reversal__created_at")).select_related("bom__product__item")
+    runs = runs.exclude(**period.through("reversal__created_at")).select_related("finished_item__base_unit")
     movements = StockMovement.objects.order_by("-created_at", "-pk")[:6]
     invoices = Invoice.objects.order_by("-issued_at", "-pk")[:6]
     payments = Payment.objects.order_by("-received_at", "-pk")[:6]

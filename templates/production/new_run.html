@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}New production run | QUILL{% endblock %}
+{% block breadcrumbs %}<nav class="quill-breadcrumbs" aria-label="Breadcrumb"><a href="{% url 'production_runs' %}">Production runs</a><span aria-hidden="true">/</span><span aria-current="page">New run</span></nav>{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>New production run</h1></div>
+<form method="post" class="panel inventory-editor production-editor">
+  {% csrf_token %}{{ form.non_field_errors }}
+  <div class="inventory-fields production-new-fields">{% for field in form %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}</div>
+  <div class="inventory-actions"><button class="btn {% if requirements %}btn-outline-secondary{% else %}btn-primary{% endif %}" name="action" value="preview">Preview materials</button><a href="{% url 'production_runs' %}">Cancel</a></div>
+  {% if requirements %}
+    <section class="production-preview">
+      <h2>Expected materials</h2>
+      <div class="table-responsive" tabindex="0" role="region" aria-label="Expected materials">
+        <table class="table table-striped">
+          <thead><tr><th scope="col">Item</th><th scope="col">Expected quantity</th></tr></thead>
+          <tbody>{% for item, quantity in requirements %}<tr><td>{{ item.name }} <small>{{ item.sku }}</small></td><td>{{ quantity|floatformat:'-3' }} {{ item.base_unit.code }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+      <div class="inventory-actions"><button class="btn btn-primary" name="action" value="create">Create draft</button></div>
+    </section>
+  {% endif %}
+</form>
+{% endblock %}

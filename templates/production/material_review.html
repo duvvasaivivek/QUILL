@@ -1,0 +1,22 @@
+<section class="panel production-block">
+  <div class="panel-heading"><h2>{{ heading }}</h2></div>
+  <div class="table-responsive production-material-table" tabindex="0" role="region" aria-label="{{ heading }}">
+    <table class="table table-striped">
+      <thead><tr><th scope="col">Item</th><th scope="col">Expected</th><th scope="col">Actual used</th><th scope="col">Damaged</th>{% if review %}<th scope="col">Available</th>{% endif %}<th scope="col">Variance</th><th scope="col">Unit cost (INR)</th></tr></thead>
+      <tbody>
+        {% if review %}
+          {% for row in estimate.materials %}{% include "production/material_row.html" with line=row.line variance=row.variance unit_cost=row.unit_cost over_tolerance=row.over_tolerance %}{% empty %}<tr><td colspan="7">No materials recorded.</td></tr>{% endfor %}
+        {% else %}
+          {% for line in lines %}{% include "production/material_row.html" with variance=line.variance_percent unit_cost=line.unit_cost %}{% empty %}<tr><td colspan="6">No materials recorded.</td></tr>{% endfor %}
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+  <div class="production-material-cards">
+    {% if review %}
+      {% for row in estimate.materials %}{% include "production/material_card.html" with line=row.line variance=row.variance unit_cost=row.unit_cost over_tolerance=row.over_tolerance %}{% empty %}<p class="empty-state">No materials recorded.</p>{% endfor %}
+    {% else %}
+      {% for line in lines %}{% include "production/material_card.html" with variance=line.variance_percent unit_cost=line.unit_cost %}{% empty %}<p class="empty-state">No materials recorded.</p>{% endfor %}
+    {% endif %}
+  </div>
+</section>

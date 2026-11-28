@@ -152,14 +152,14 @@ def ledger_rows(period):
 
 def posted_runs(period):
     runs = ProductionRun.objects.filter(status=RunStatus.POSTED, **period.between("posted_at"))
-    return period.match(runs, item="bom__product__item_id").select_related("bom__product__item", "reversal")
+    return period.match(runs, item="finished_item_id").select_related("finished_item", "reversal")
 
 
 def production_rows(period):
     for run in posted_runs(period).iterator():
         reversal = getattr(run, "reversal", None)
         status = "Reversed" if reversal and day(reversal.created_at) <= period.end else "Posted"
-        yield (day(run.posted_at), run.reference, run.bom.product.item.sku, run.planned_output,
+        yield (day(run.posted_at), run.reference, run.finished_item.sku, run.planned_output,
                run.good_output, run.wastage, run.yield_variance_percent, status)
 
 
@@ -176,7 +176,7 @@ def variance_rows(period):
     runs = posted_runs(period)
     for run in runs.iterator():
         if run.yield_variance_percent is not None and abs(run.yield_variance_percent) > run.variance_tolerance_percent:
-            yield (day(run.posted_at), run.reference, "Yield", run.bom.product.item.sku, run.planned_output,
+            yield (day(run.posted_at), run.reference, "Yield", run.finished_item.sku, run.planned_output,
                    run.good_output, run.yield_variance_percent, run.variance_tolerance_percent)
     lines = ProductionConsumption.objects.filter(run__in=runs).filter(
         Q(variance_percent__gt=F("run__variance_tolerance_percent"))
@@ -236,7 +236,7 @@ def customer_ageing_rows(period):
 
 def cost_rows(period):
     for run in posted_runs(period).iterator():
-        yield (day(run.posted_at), run.reference, run.bom.product.item.sku, run.good_output,
+        yield (day(run.posted_at), run.reference, run.finished_item.sku, run.good_output,
                run.material_cost, run.allocated_overhead, run.total_cost, run.cost_per_good_unit)
 
 

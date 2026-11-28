@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Production runs | QUILL{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>Production runs</h1>{% if perms.production.add_productionrun %}<a class="btn btn-primary" href="{% url 'production_run_new' %}">New production run</a>{% endif %}</div>
+{% include "inventory/filters.html" %}
+<div class="panel table-responsive" tabindex="0" role="region" aria-label="Production runs">
+  <table class="table table-striped">
+    <thead><tr><th scope="col">Reference</th><th scope="col">Product</th><th scope="col">Status</th><th scope="col">Created or posted</th><th scope="col">Planned</th><th scope="col">Good output</th><th scope="col">Yield variance</th></tr></thead>
+    <tbody>{% for run in page %}{% with item=run.finished_item %}
+      <tr><td><a href="{% url 'production_run' run.pk %}">{{ run.reference }}</a></td><td>{{ item.name }}</td><td><span class="status-pill" data-status="{{ run.workflow_status|lower }}">{{ run.workflow_status }}</span></td><td>{{ run.run_date|date:'j M Y'|default:'—' }}</td><td>{{ run.planned_output|floatformat:'-3' }} {{ item.base_unit.code }}</td><td>{{ run.good_output|floatformat:'-3' }} {{ item.base_unit.code }}</td><td>{% if run.yield_variance_percent != None %}{{ run.yield_variance_percent|floatformat:'-3' }}%{% else %}—{% endif %}{% if run.has_variance_alert %} <span class="status-pill" data-status="low">Over tolerance</span>{% endif %}</td></tr>
+    {% endwith %}{% empty %}<tr><td colspan="7">No production runs match these filters.</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% include "inventory/pagination.html" %}
+{% endblock %}

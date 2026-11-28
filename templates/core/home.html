@@ -6,7 +6,7 @@
   {% if section == "sales" and destinations.orders %}
     <a class="btn btn-primary" href="{% url 'sales_orders' %}#new-order">New order</a>
   {% elif section == "production" and destinations.production and perms.production.add_productionrun %}
-    <a class="btn btn-primary" href="{% url 'admin:production_productionrun_add' %}">New production run</a>
+    <a class="btn btn-primary" href="{% url 'production_run_new' %}">New production run</a>
   {% endif %}
 </div>
 
@@ -57,9 +57,9 @@
   <div class="workspace-columns">
     {% if destinations.production %}
       <section class="panel">
-        <div class="panel-heading"><h2>Draft production runs</h2><a href="{% url 'admin:production_productionrun_changelist' %}">All runs</a></div>
+        <div class="panel-heading"><h2>Draft production runs</h2><a href="{% url 'production_runs' %}">All runs</a></div>
         <ul class="work-list">{% for run in draft_runs %}
-          <li><a href="{% url 'admin:production_productionrun_change' run.pk %}"><strong>{{ run.bom.product.item.name }}</strong><span>{{ run.reference }}</span></a><span class="status-pill" data-status="draft">Draft</span></li>
+          <li><a href="{% url 'production_run' run.pk %}"><strong>{{ run.finished_item.name }}</strong><span>{{ run.reference }}</span></a><span class="status-pill" data-status="draft">Draft</span></li>
         {% empty %}<li class="empty-state">No draft production runs.</li>{% endfor %}</ul>
       </section>
     {% endif %}

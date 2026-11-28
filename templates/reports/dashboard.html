@@ -20,7 +20,7 @@
       <div class="panel-heading"><h2>Production variance alerts</h2></div>
       <ul class="work-list">
         {% for run in alerts %}
-          <li class="list-group-item">{{ run.reference }} · {{ run.bom.product.item.name }} · {{ run.posted_at|date:"j M" }} · Yield variance {{ run.yield_variance_percent }}%</li>
+          <li class="list-group-item">{{ run.reference }} · {{ run.finished_item.name }} · {{ run.posted_at|date:"j M" }} · Yield variance {{ run.yield_variance_percent }}%</li>
         {% empty %}<li class="list-group-item">No variance alerts.</li>{% endfor %}
       </ul>
     </section>
@@ -28,7 +28,7 @@
       <div class="panel-heading"><h2>Recent production costs</h2></div>
       <ul class="work-list">
         {% for run in recent_costs %}
-          <li class="list-group-item">{{ run.bom.product.item.name }} · {{ run.reference }} · INR {{ run.cost_per_good_unit|floatformat:2 }} per {{ run.bom.product.item.base_unit.code }}</li>
+          <li class="list-group-item">{{ run.finished_item.name }} · {{ run.reference }} · INR {{ run.cost_per_good_unit|floatformat:2 }} per {{ run.finished_item.base_unit.code }}</li>
         {% empty %}<li class="list-group-item">No production costs recorded.</li>{% endfor %}
       </ul>
     </section>

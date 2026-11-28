@@ -1,0 +1,13 @@
+{% with unit=line.item.base_unit.code %}
+<section class="production-material-card">
+  <h3>{{ line.item.name }} <small>{{ line.item.sku }}</small></h3>
+  <dl>
+    <div><dt>Expected</dt><dd>{{ line.expected_quantity|floatformat:'-3' }} {{ unit }}</dd></div>
+    <div><dt>Actual used</dt><dd>{{ line.actual_quantity|floatformat:'-3' }} {{ unit }}</dd></div>
+    {% if review %}<div><dt>Available</dt><dd>{{ row.available|floatformat:'-3' }} {{ unit }}{% if row.shortage %} <span class="status-pill" data-status="low">Short</span>{% endif %}</dd></div>{% endif %}
+    {% if line.damaged_quantity != None %}<div><dt>Damaged</dt><dd>{{ line.damaged_quantity|floatformat:'-3' }} {{ unit }}</dd></div>{% endif %}
+    <div><dt>Unit cost (INR)</dt><dd>{{ unit_cost|floatformat:'4g' }}</dd></div>
+    <div><dt>Variance</dt><dd>{% if variance != None %}{% if variance > 0 %}+{% endif %}{{ variance|floatformat:'-3' }}%{% else %}—{% endif %}{% if over_tolerance %} <span class="status-pill" data-status="low">Over tolerance</span>{% endif %}</dd></div>
+  </dl>
+</section>
+{% endwith %}

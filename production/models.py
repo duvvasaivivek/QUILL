@@ -18,12 +18,15 @@ class ProductionRun(models.Model):
     objects = NoBulkMutationQuerySet.as_manager()
     reference = models.CharField(max_length=40, unique=True)
     bom = models.ForeignKey(BOM, on_delete=models.PROTECT)
+    bom_version = models.PositiveIntegerField(editable=False)
+    finished_item = models.ForeignKey(Item, on_delete=models.PROTECT, related_name="production_runs", editable=False)
     status = models.CharField(max_length=6, choices=RunStatus.choices, default=RunStatus.DRAFT)
     planned_output = models.DecimalField(max_digits=14, decimal_places=3)
     good_output = models.DecimalField(max_digits=14, decimal_places=3, default=Decimal("0"))
     wastage = models.DecimalField(max_digits=14, decimal_places=3, default=Decimal("0"))
     allocated_overhead = models.DecimalField(max_digits=16, decimal_places=2, default=Decimal("0"))
     variance_tolerance_percent = models.DecimalField(max_digits=6, decimal_places=2, default=Decimal("3"))
+    created_at = models.DateTimeField(auto_now_add=True, null=True)
     posted_at = models.DateTimeField(null=True, blank=True)
     posted_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True)
     material_cost = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
@@ -50,14 +53,25 @@ class ProductionRun(models.Model):
     @transaction.atomic
     def save(self, *args, **kwargs):
         if self.pk:
-            status = ProductionRun.objects.select_for_update().values_list("status", flat=True).get(pk=self.pk)
+            status, *snapshot = ProductionRun.objects.select_for_update().values_list(
+                "status", "reference", "bom_id", "bom_version", "finished_item_id", "planned_output",
+            ).get(pk=self.pk)
             if status == RunStatus.POSTED:
                 raise ValidationError("Posted production runs are immutable.")
+            if [self.reference, self.bom_id, self.bom_version, self.finished_item_id, self.planned_output] != snapshot:
+                raise ValidationError("The run reference, BOM, product, and planned output are fixed after the draft is created.")
+        elif self.bom_id:
+            self.bom_version = self.bom.version
+            self.finished_item_id = self.bom.product.item_id
         self.full_clean()
         return super().save(*args, **kwargs)
 
     def __str__(self):
         return self.reference
+
+    @property
+    def workflow_status(self):
+        return "Reversed" if hasattr(self, "reversal") else self.get_status_display()
 
     def delete(self, *args, **kwargs):
         raise ValidationError("Production runs are retained for audit.")

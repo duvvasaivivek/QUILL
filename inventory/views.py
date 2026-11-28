@@ -237,9 +237,9 @@ def movement_links(user, movements):
         ((MovementType.DISPATCH,), Invoice, "number", "invoice_pdf", False),
         ((MovementType.RETURN,), CreditNote, "number", "credit_note_pdf", False),
     ]
-    if user.is_staff and user.has_perm("production.view_productionrun"):
+    if user.has_perm("production.view_productionrun"):
         documents.append(((MovementType.PRODUCTION_ISSUE, MovementType.PRODUCTION_OUTPUT), ProductionRun,
-                          "reference", "admin:production_productionrun_change", True))
+                          "reference", "production_run", True))
     if user.has_perm("production.view_productionreversal"):
         documents.append(((MovementType.ADJUSTMENT,), ProductionReversal, "reference", "production_reversal_detail", True))
     if user.has_perm("inventory.view_purchasereceipt"):

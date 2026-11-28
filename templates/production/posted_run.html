@@ -1,0 +1,24 @@
+<section class="production-block">
+  <h2>Recorded costs</h2>
+  <dl class="panel inventory-metadata production-cost">
+    <div><dt>Materials</dt><dd>INR {{ run.material_cost|floatformat:'4g' }}</dd></div><div><dt>Overhead</dt><dd>INR {{ run.allocated_overhead|floatformat:'2g' }}</dd></div><div><dt>Total cost</dt><dd>INR {{ run.total_cost|floatformat:'4g' }}</dd></div><div><dt>Cost per good {{ unit }}</dt><dd>INR {{ run.cost_per_good_unit|floatformat:'4g' }}</dd></div><div><dt>Yield variance</dt><dd>{{ run.yield_variance_percent|floatformat:'-3' }}%</dd></div><div><dt>Tolerance</dt><dd>{{ run.variance_tolerance_percent|floatformat:'-2' }}%{% if run.has_variance_alert %} <span class="status-pill" data-status="low">Over tolerance</span>{% endif %}</dd></div>
+  </dl>
+</section>
+{% include "production/material_review.html" with heading="Recorded material consumption" %}
+{% include "production/ledger_effects.html" with entries=movements heading="Production stock entries" %}
+{% if reversal %}
+  {% include "production/ledger_effects.html" with entries=reversal_movements heading="Reversal stock entries" section_id="reversal" %}
+{% elif can_reverse %}
+  <div class="inventory-actions"><a class="btn btn-outline-danger" href="{% url 'production_run_reverse' run.pk %}">Reverse run</a></div>
+{% endif %}
+<section class="panel production-block">
+  <div class="panel-heading"><h2>Run history</h2></div>
+  <ul class="work-list production-history">{% for event in audit_page %}
+    <li><div><strong>{% if event.action == "draft_created" %}Draft created{% elif event.action == "draft_edited" %}Draft updated{% elif event.action == "consumption_edited" %}Consumption updated{% elif event.action == "posted" %}Run posted{% elif event.action == "reversed" %}Run reversed{% else %}{{ event.action|capfirst }}{% endif %}</strong>
+      {% if event.action == "consumption_edited" %}<div>{{ event.details.item }} · {{ event.details.previous }} → {{ event.details.actual }}{% if event.details.damaged != None %} · Damaged {{ event.details.damaged }}{% endif %}</div>{% endif %}
+      {% if event.action == "reversed" %}<div>{{ event.details.reason }}</div>{% endif %}
+      {% if event.action == "draft_edited" %}{% for name, change in event.details.changes.items %}<div>{% if name == 'good_output' %}Good output{% elif name == 'wastage' %}Waste{% elif name == 'allocated_overhead' %}Overhead{% elif name == 'variance_tolerance_percent' %}Tolerance{% else %}{{ name }}{% endif %} · {{ change.from }} → {{ change.to }}</div>{% endfor %}{% endif %}
+    </div><span>{{ event.actor.get_username }} · {{ event.created_at }}</span></li>
+  {% empty %}<li class="empty-state">No history recorded.</li>{% endfor %}</ul>
+  {% include "inventory/pagination.html" with page=audit_page %}
+</section>

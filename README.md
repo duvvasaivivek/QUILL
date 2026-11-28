@@ -64,11 +64,15 @@ python manage.py test
 
 ## Delivery plan
 
-Phases 0 through 8 establish the business workflows, the shared light workspace, and dedicated purchasing and inventory screens. Sign in at `/login/` to reach your role's home screen. Production, master data, and the audit log use Django Admin through permission-filtered links. Phases 9–12 cover their dedicated screens and integrated acceptance checks. [Implementation plan](IMPLEMENTATION_PLAN.md)
+Phases 0 through 9 establish the business workflows and dedicated purchasing, inventory, and production screens. Sign in at `/login/` to reach your role's home screen. Master data and the audit log use Django Admin through permission-filtered links. Phases 10–12 cover their dedicated screens and integrated acceptance checks. [Implementation plan](IMPLEMENTATION_PLAN.md)
 
 ## Purchases and inventory
 
 After upgrading, run `python manage.py migrate` and `python manage.py provision_roles`. An admin or production supervisor can open **Purchase receipts**, choose **New purchase receipt**, enter quantities in each item's base unit, save a draft, and review **Post to stock**. Posting records the actor and time. **Stock** shows quantities, valuation, low-stock status, and source documents for the movements you can access. Use **Stock as of** to see balances through a selected date. Admins can create and post opening balances from **Stock → Opening balances**, once per item.
+
+## Production workflow
+
+Open **Production runs** and choose **New production run**. Select a product and active BOM version, enter the planned output, and preview the required materials in base units. Create the draft to save the requirements. Enter good output, waste, overhead, and actual material usage. Include packaging damage in actual usage and separately record the damaged quantity for tracking. Choose **Save and review** to check availability, variance, and costs before posting. QUILL recalculates under lock and asks you to review again if the saved draft or stock changed. Posted runs show recorded costs, ledger effects, and the run history.
 
 ## Sales workflow
 
@@ -109,7 +113,7 @@ Choose a local demo password at the prompt. Sign in at `http://localhost:8001/lo
 
 - `demo_sales_a` and `demo_sales_b` submit and view their own orders.
 - `demo_admin` verifies orders, invoices, dispatches, and collects payments.
-- `demo_production` enters purchases in **Purchase receipts** and production in Django Admin.
+- `demo_production` records receipts and runs from **Purchase receipts** and **Production runs**.
 - `demo_auditor` views reports and the audit log.
 - `demo_owner` views the dashboard.
 
@@ -123,7 +127,7 @@ Posted invoices and production runs stay in the history. An admin can cancel an 
 
 Admins can open a posted purchase receipt and choose **Reverse receipt** to preview the quantity and value to remove. The reversal requires a reason and enough stock and value. It keeps the original receipt and creates linked ledger entries. Enter a replacement receipt for corrected quantities or costs. Posted opening balances require reconciliation with the inventory administrator.
 
-To reverse a production run, enter a reason in the Django Admin production run list and use **Reverse selected posted production runs**. QUILL checks that the finished goods quantity and value can be removed, then writes movements that undo the original entries.
+To reverse a production run, an admin opens the posted run and chooses **Reverse run**. Review the stock effect and enter a reason. QUILL checks the remaining finished goods quantity and value, then writes separate movements that undo the original entries.
 
 ## Install and deploy
 

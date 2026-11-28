@@ -1,0 +1,11 @@
+{% with unit=line.item.base_unit.code %}
+<tr>
+  <td>{{ line.item.name }} <small>{{ line.item.sku }}</small></td>
+  <td>{{ line.expected_quantity|floatformat:'-3' }} {{ unit }}</td>
+  <td>{{ line.actual_quantity|floatformat:'-3' }} {{ unit }}</td>
+  <td>{% if line.damaged_quantity != None %}{{ line.damaged_quantity|floatformat:'-3' }} {{ unit }}{% else %}—{% endif %}</td>
+  {% if review %}<td>{{ row.available|floatformat:'-3' }} {{ unit }}{% if row.shortage %} <span class="status-pill" data-status="low">Short</span>{% endif %}</td>{% endif %}
+  <td>{% if variance != None %}{% if variance > 0 %}+{% endif %}{{ variance|floatformat:'-3' }}%{% else %}—{% endif %}{% if over_tolerance %} <span class="status-pill" data-status="low">Over tolerance</span>{% endif %}</td>
+  <td>{{ unit_cost|floatformat:'4g' }}</td>
+</tr>
+{% endwith %}

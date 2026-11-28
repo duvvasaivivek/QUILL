@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Reverse {{ run.reference }} | QUILL{% endblock %}
+{% block breadcrumbs %}<nav class="quill-breadcrumbs" aria-label="Breadcrumb"><a href="{% url 'production_run' run.pk %}">{{ run.reference }}</a><span aria-hidden="true">/</span><span aria-current="page">Reverse run</span></nav>{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>Reverse {{ run.reference }}</h1></div>
+{% include "production/ledger_effects.html" with entries=movements heading="Reversal stock effect" preview_reverse=True %}
+<form method="post" class="panel inventory-editor inventory-correction production-editor">
+  {% csrf_token %}{{ form.non_field_errors }}
+  <div class="inventory-fields"><div>{{ form.reason.label_tag }}{{ form.reason }}{{ form.reason.errors }}</div></div>
+  <p class="inventory-hint">The original run and its stock entries stay in the ledger.</p>
+  <div class="inventory-actions"><button class="btn btn-outline-danger">Confirm reversal</button><a href="{% url 'production_run' run.pk %}">Cancel</a></div>
+</form>
+{% endblock %}

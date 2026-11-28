@@ -7,15 +7,15 @@ from django.forms.models import BaseInlineFormSet
 from core.models import record_event
 
 from production.models import ProductionConsumption, ProductionRun, RunStatus
-from production.services import post_production_run, reverse_production_run, snapshot_consumption
+from production.services import bom_requirements, post_production_run, reverse_production_run, snapshot_consumption
 
 
 class RunForm(forms.ModelForm):
-    def clean_bom(self):
-        bom = self.cleaned_data["bom"]
-        if not bom.is_active or not bom.lines.exists() or bom.expected_output_quantity <= 0:
-            raise ValidationError("Choose an active BOM with material lines and a positive expected output.")
-        return bom
+    def clean(self):
+        data = super().clean()
+        if data.get("bom") and data.get("planned_output", 0) > 0:
+            bom_requirements(data["bom"], data["planned_output"])
+        return data
 
 
 class RunActionsForm(ActionForm):
@@ -52,10 +52,10 @@ class ProductionRunAdmin(admin.ModelAdmin):
     form = RunForm
     action_form = RunActionsForm
     exclude = ("status",)
-    list_display = ("reference", "bom", "display_status", "planned_output", "good_output", "yield_variance_percent", "has_variance_alert", "cost_per_good_unit")
-    list_select_related = ("bom__product__item", "reversal")
+    list_display = ("reference", "finished_item", "bom_version", "display_status", "planned_output", "good_output", "yield_variance_percent", "has_variance_alert", "cost_per_good_unit")
+    list_select_related = ("finished_item", "reversal")
     list_filter = ("status", "has_variance_alert")
-    search_fields = ("reference", "bom__product__item__name")
+    search_fields = ("reference", "finished_item__name")
     readonly_fields = ("display_status", "reversal_reference", "posted_at", "posted_by", "material_cost", "total_cost", "cost_per_good_unit", "yield_variance_percent", "has_variance_alert")
     inlines = (ConsumptionInline,)
     actions = ("post_selected", "reverse_selected")
@@ -71,7 +71,7 @@ class ProductionRunAdmin(admin.ModelAdmin):
 
     def get_readonly_fields(self, request, obj=None):
         if obj:
-            return (*self.readonly_fields, "reference", "bom", "planned_output")
+            return (*self.readonly_fields, "reference", "bom", "finished_item", "bom_version", "planned_output")
         return self.readonly_fields
 
     def has_change_permission(self, request, obj=None):

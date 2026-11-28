@@ -1,0 +1,8 @@
+<dl class="panel inventory-metadata production-cost">
+  <div><dt>Materials</dt><dd>INR {{ estimate.material_cost|floatformat:'4g' }}</dd></div>
+  <div><dt>Overhead</dt><dd>INR {{ run.allocated_overhead|floatformat:'2g' }}</dd></div>
+  <div><dt>Total estimated cost</dt><dd>INR {{ estimate.total_cost|floatformat:'4g' }}</dd></div>
+  <div><dt>Cost per good {{ run.finished_item.base_unit.code }}</dt><dd>{% if estimate.unit_cost != None %}INR {{ estimate.unit_cost|floatformat:'4g' }}{% else %}—{% endif %}</dd></div>
+  <div><dt>Yield variance</dt><dd>{% if estimate.yield_variance != None %}{{ estimate.yield_variance|floatformat:'-3' }}%{% else %}—{% endif %}</dd></div>
+  <div><dt>Tolerance</dt><dd>{{ run.variance_tolerance_percent|floatformat:'-2' }}%{% if estimate.over_tolerance %} <span class="status-pill" data-status="low">Over tolerance</span>{% endif %}</dd></div>
+</dl>

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ run.reference }} | QUILL{% endblock %}
+{% block breadcrumbs %}<nav class="quill-breadcrumbs" aria-label="Breadcrumb"><a href="{% url 'production_runs' %}">Production runs</a><span aria-hidden="true">/</span><span aria-current="page">{{ run.reference }}</span></nav>{% endblock %}
+{% block content %}
+{% with unit=run.finished_item.base_unit.code %}
+<div class="page-heading"><div><p class="page-date">{{ run.finished_item.name }}</p><h1>{{ run.reference }}</h1></div><span class="status-pill" data-status="{{ run.workflow_status|lower }}">{{ run.workflow_status }}</span></div>
+<dl class="panel inventory-metadata">
+  <div><dt>BOM</dt><dd>Version {{ run.bom_version }}</dd></div><div><dt>Planned output</dt><dd>{{ run.planned_output|floatformat:'-3' }} {{ unit }}</dd></div>
+  {% if not draft %}<div><dt>Good output</dt><dd>{{ run.good_output|floatformat:'-3' }} {{ unit }}</dd></div><div><dt>Waste</dt><dd>{{ run.wastage|floatformat:'-3' }} {{ unit }}</dd></div><div><dt>Posted</dt><dd>{{ run.posted_at }} · {{ run.posted_by.get_username }}</dd></div>{% endif %}
+</dl>
+{% if draft %}
+  {% if form %}<form method="post" class="production-draft">{% csrf_token %}{{ form.non_field_errors }}{% endif %}
+  <section class="panel inventory-editor production-editor">
+    <h2>Output and overhead</h2>
+    {% if form %}
+      <div class="inventory-fields">{% for field in form %}<div><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.name == 'good_output' or field.name == 'wastage' %} ({{ unit }}){% endif %}</label>{{ field }}{{ field.errors }}</div>{% endfor %}</div>
+    {% else %}
+      <dl class="inventory-metadata production-metrics"><div><dt>Good output</dt><dd>{{ run.good_output|floatformat:'-3' }} {{ unit }}</dd></div><div><dt>Waste</dt><dd>{{ run.wastage|floatformat:'-3' }} {{ unit }}</dd></div><div><dt>Overhead</dt><dd>INR {{ run.allocated_overhead|floatformat:'2g' }}</dd></div></dl>
+    {% endif %}
+  </section>
+  <section class="panel inventory-editor production-editor">
+    <h2>Material consumption</h2>
+    {% for row, line_form in rows %}{% with line=row.line actual_unit=row.line.item.base_unit.code %}
+      <fieldset class="inventory-line production-line">
+        <legend>{{ line.item.name }} <small>{{ line.item.sku }}</small></legend>
+        {{ line_form.non_field_errors }}
+        <dl class="inventory-metadata production-metrics"><div><dt>Expected</dt><dd>{{ line.expected_quantity|floatformat:'-3' }} {{ actual_unit }}</dd></div><div><dt>Available</dt><dd>{{ row.available|floatformat:'-3' }} {{ actual_unit }}{% if row.shortage %} <span class="status-pill" data-status="low">Short</span>{% endif %}</dd></div><div><dt>Saved variance</dt><dd>{% if row.variance != None %}{{ row.variance|floatformat:'-3' }}%{% else %}—{% endif %}{% if row.over_tolerance %} <span class="status-pill" data-status="low">Over tolerance</span>{% endif %}</dd></div>{% if not line_form %}<div><dt>Actual used</dt><dd>{{ line.actual_quantity|floatformat:'-3' }} {{ actual_unit }}</dd></div>{% if line.damaged_quantity != None %}<div><dt>Damaged</dt><dd>{{ line.damaged_quantity|floatformat:'-3' }} {{ actual_unit }}</dd></div>{% endif %}{% endif %}</dl>
+        {% if line_form %}<div class="inventory-fields">{% for field in line_form %}<div><label for="{{ field.id_for_label }}">{{ field.label }} ({{ actual_unit }})</label>{{ field }}{{ field.errors }}{% if field.help_text %}<small class="inventory-hint" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</small>{% endif %}</div>{% endfor %}</div>{% endif %}
+      </fieldset>
+    {% endwith %}{% empty %}<p>No materials were recorded for this draft.</p>{% endfor %}
+  </section>
+  <section class="production-block"><h2>Saved costing preview</h2>{% include "production/cost_preview.html" %}</section>
+  {% if form %}<div class="inventory-actions"><button class="btn btn-primary">Save and review</button></div></form>{% elif can_post %}<div class="inventory-actions"><a class="btn btn-primary" href="{% url 'production_run_post' run.pk %}">Review posting</a></div>{% endif %}
+{% else %}
+  {% include "production/posted_run.html" %}
+{% endif %}
+{% endwith %}
+{% endblock %}

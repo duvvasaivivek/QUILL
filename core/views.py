@@ -57,7 +57,7 @@ def home(request):
     elif section == "production":
         if "production" in workspace.links:
             context["draft_runs"] = ProductionRun.objects.filter(status=RunStatus.DRAFT).select_related(
-                "bom__product__item",
+                "finished_item",
             ).order_by("-pk")[:6]
         if "purchases" in workspace.links:
             context["draft_receipts"] = PurchaseReceipt.objects.filter(status=DocumentStatus.DRAFT).select_related(

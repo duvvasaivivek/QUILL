@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Review {{ run.reference }} | QUILL{% endblock %}
+{% block breadcrumbs %}<nav class="quill-breadcrumbs" aria-label="Breadcrumb"><a href="{% url 'production_runs' %}">Production runs</a><span aria-hidden="true">/</span><a href="{% url 'production_run' run.pk %}">{{ run.reference }}</a><span aria-hidden="true">/</span><span aria-current="page">Review posting</span></nav>{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>Review {{ run.reference }}</h1><span class="status-pill" data-status="draft">Draft</span></div>
+{% with unit=run.finished_item.base_unit.code %}
+<dl class="panel inventory-metadata"><div><dt>Product</dt><dd>{{ run.finished_item.name }}</dd></div><div><dt>Planned output</dt><dd>{{ run.planned_output|floatformat:'-3' }} {{ unit }}</dd></div><div><dt>Good output to add</dt><dd>{{ run.good_output|floatformat:'-3' }} {{ unit }}</dd></div><div><dt>Waste</dt><dd>{{ run.wastage|floatformat:'-3' }} {{ unit }}</dd></div></dl>
+{% endwith %}
+{% if estimate.problems %}<ul class="quill-message error production-problems" role="alert">{% for problem in estimate.problems %}<li>{{ problem }}</li>{% endfor %}</ul>{% endif %}
+{% include "production/material_review.html" with heading="Materials to deduct" review=True %}
+<section class="production-block"><h2>Costing preview</h2>{% include "production/cost_preview.html" %}</section>
+<div class="inventory-actions">
+  {% if not estimate.problems %}<form method="post">{% csrf_token %}<input type="hidden" name="review" value="{{ review_token }}"><button class="btn btn-primary">Post production run</button></form>{% endif %}
+  <a href="{% url 'production_run' run.pk %}">Back to draft</a>
+</div>
+{% endblock %}

@@ -49,8 +49,7 @@ class Workspace:
                  self.allows("sales.add_salesorder") or self.allows("sales.change_salesorder")),
                 ("stock", "Stock", "stock_summary", self.allows("inventory.view_stockmovement")),
                 ("purchases", "Purchase receipts", "purchase_receipts", self.allows("inventory.view_purchasereceipt")),
-                ("production", "Production runs", "admin:production_productionrun_changelist",
-                 self.allows("production.view_productionrun", staff=True)),
+                ("production", "Production runs", "production_runs", self.allows("production.view_productionrun")),
                 ("reports", "Reports", "reports", self.report_access["can_view_reports"]),
                 ("audit", "Audit log", "admin:core_auditevent_changelist",
                  self.allows("core.view_auditevent", staff=True)),
@@ -85,6 +84,7 @@ def navigation(request):
             "orders": {"sales_order"},
             "stock": {"item_ledger"},
             "purchases": {"purchase_receipt", "purchase_receipt_new", "purchase_receipt_edit", "purchase_receipt_reverse"},
+            "production": {"production_run", "production_run_new", "production_run_post", "production_run_reverse", "production_reversal_detail"},
         }.get(key, set())
         routes.append((label, name, related))
     return {

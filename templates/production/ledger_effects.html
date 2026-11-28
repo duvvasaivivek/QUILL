@@ -1,0 +1,21 @@
+<section class="panel production-block"{% if section_id %} id="{{ section_id }}"{% endif %}>
+  <div class="panel-heading"><h2>{{ heading }}</h2></div>
+  {% if reversal and section_id %}<dl class="inventory-metadata production-metrics production-reversal-meta"><div><dt>Reference</dt><dd>{{ reversal.reference }}</dd></div><div><dt>Recorded</dt><dd>{{ reversal.created_at }} · {{ reversal.created_by.get_username }}</dd></div><div><dt>Reason</dt><dd>{{ reversal.reason }}</dd></div></dl>{% endif %}
+  <div class="table-responsive" tabindex="0" role="region" aria-label="{{ heading }}">
+    <table class="table table-striped">
+      <thead><tr><th scope="col">Item</th><th scope="col">Effect</th><th scope="col">Quantity</th><th scope="col">Value (INR)</th></tr></thead>
+      <tbody>{% for movement in entries %}
+        <tr>
+          <td>{% if perms.inventory.view_stockmovement %}<a href="{% url 'item_ledger' movement.item_id %}">{{ movement.item.name }}</a>{% else %}{{ movement.item.name }}{% endif %}</td>
+          {% if preview_reverse %}
+            <td>{% if movement.quantity > 0 %}Remove{% else %}Restore{% endif %}</td>
+            <td>{% if movement.undo_quantity > 0 %}+{% endif %}{{ movement.undo_quantity|floatformat:'-3' }} {{ movement.unit.code }}</td>
+            <td>{% if movement.undo_value > 0 %}+{% endif %}{{ movement.undo_value|floatformat:'4g' }}</td>
+          {% else %}
+            <td>{{ movement.get_movement_type_display }}</td><td>{% if movement.quantity > 0 %}+{% endif %}{{ movement.quantity|floatformat:'-3' }} {{ movement.unit.code }}</td><td>{{ movement.value|floatformat:'4g' }}</td>
+          {% endif %}
+        </tr>
+      {% empty %}<tr><td colspan="4">No stock entries recorded.</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+</section>
